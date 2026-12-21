@@ -145,7 +145,7 @@
       KNN（K-近邻）的Python分类器函数 - Less is more | Simplify Living
     
   </title>
-<meta name="generator" content="Hexo 7.1.1"></head>
+<meta name="generator" content="Hexo 8.1.2"></head>
 
 
 <!-- hack iOS CSS :active style -->
@@ -255,21 +255,12 @@
           
           
           
+          
+          
           <li>
             <a href="/archive/">
               
               归档
-              
-              
-            </a>
-          </li>
-          
-          
-          
-          <li>
-            <a href="/categories/">
-              
-              分类
               
               
             </a>
@@ -287,6 +278,15 @@
           </li>
           
           
+          
+          <li>
+            <a href="/categories/">
+              
+              分类
+              
+              
+            </a>
+          </li>
           
           
 
@@ -470,15 +470,10 @@
       <!-- Post Container -->
       <div class="col-lg-8 col-lg-offset-1 col-md-10 col-md-offset-1 post-container">
 
-        <h3 id="K近邻算法的主要思路">K近邻算法的主要思路</h3>
-<p>将已知分类结果的样本集（训练集）中每一份样本视为样本空间中的一个点。按照“物以类聚、人以群分”的原则，将待分类的样本特征逐一与训练集中的每一个样本进行比较。找出训练集中与待分类样本<strong>距离最近</strong>的K份样本。然后逐一查看这K份样本的分类情况，将出现次数最多的分类作为待分类样本的分类结果。</p>
-<h3 id="两点之间距离的计算方法">两点之间距离的计算方法</h3>
-<p>以平面直角坐标系上计算两个点之间的距离为例，假设存在点A(x1,y1)及点B(x2,y2),分别从点A，B作垂直于X轴和Y轴的直线，可以观察到其实点A和点B的距离就是直角三角形的斜边，而两个直角边的长度分别为：|x1-x2|,|y1-y2|。故：A、B两点之间的距离为：((x1-x2)^2 + (y1-y2)^2)^0.5<br>
-其中，X轴及Y轴的坐标值分别对应样本的两个特征值，如果存在多个特征值的距离计算方法可以此类推。比如：((x1-x2)^2 + (y1-y2)^2 + (z1-z2)^2)^0.5</p>
-<h3 id="分类函数代码">分类函数代码</h3>
-<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">classify</span>(<span class="params">inX, dataSet, labels, k</span>):</span><br><span class="line">    <span class="comment"># 获取数据集的行数</span></span><br><span class="line">    dataSetSize = dataSet.shape[<span class="number">0</span>]</span><br><span class="line">    <span class="comment"># Tile：将inX在行上复制dataSetSize次，列复制1次（即：无改变）</span></span><br><span class="line">    <span class="comment"># 得到X1-X2,Y1-Y2的一个矩阵</span></span><br><span class="line">    diffMat = tile(inX, (dataSetSize, <span class="number">1</span>)) - dataSet</span><br><span class="line">    <span class="comment"># 得到(X1-X2)平方,(Y1-Y2)平方的矩阵</span></span><br><span class="line">    sqDiffMat = diffMat ** <span class="number">2</span></span><br><span class="line">    <span class="comment"># 对sqDiffMat矩阵按行进行累加 (X1-X2)平方 + (Y1-Y2)平方</span></span><br><span class="line">    sqDistances = sqDiffMat.<span class="built_in">sum</span>(axis=<span class="number">1</span>)</span><br><span class="line">    <span class="comment"># 对(X1-X2)平方 + (Y1-Y2)平方的结果进行开方</span></span><br><span class="line">    distances = sqDistances ** <span class="number">0.5</span></span><br><span class="line">    <span class="comment"># 对结果进行升序排序，并返回的结果是排序以后的下标，不是值</span></span><br><span class="line">    sortedDistIndicies = distances.argsort()</span><br><span class="line">    <span class="comment"># 定义一个字典接收分类结果</span></span><br><span class="line">    classCount = &#123;&#125;</span><br><span class="line">    <span class="comment"># 找到距离最近的k个里面，所属最多的分类</span></span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(k):</span><br><span class="line">        <span class="comment"># 获取到该记录对应的分类Label</span></span><br><span class="line">        voteIlabel = labels[sortedDistIndicies[i]]</span><br><span class="line">        <span class="comment"># 对分类进行累加</span></span><br><span class="line">        classCount[voteIlabel] = classCount.get(voteIlabel, <span class="number">0</span>) + <span class="number">1</span></span><br><span class="line">    <span class="comment"># 对累加以后的分类结果进行逆序排序，分类累加最多的排在第一位</span></span><br><span class="line">    sortedClassCount = <span class="built_in">sorted</span>(classCount.items(), key=operator.itemgetter(<span class="number">1</span>), reverse=<span class="literal">True</span>)</span><br><span class="line">    <span class="comment"># 将前K个最近距离里面所属分类最多的一个作为结果返回，将其是为该分类</span></span><br><span class="line">    <span class="keyword">return</span> sortedClassCount[<span class="number">0</span>][<span class="number">0</span>]</span><br></pre></td></tr></table></figure>
-<h3 id="需要注意的一些内容">需要注意的一些内容</h3>
-<ol>
+        <h3 id="K近邻算法的主要思路"><a href="#K近邻算法的主要思路" class="headerlink" title="K近邻算法的主要思路"></a>K近邻算法的主要思路</h3><p>将已知分类结果的样本集（训练集）中每一份样本视为样本空间中的一个点。按照“物以类聚、人以群分”的原则，将待分类的样本特征逐一与训练集中的每一个样本进行比较。找出训练集中与待分类样本<strong>距离最近</strong>的K份样本。然后逐一查看这K份样本的分类情况，将出现次数最多的分类作为待分类样本的分类结果。</p>
+<h3 id="两点之间距离的计算方法"><a href="#两点之间距离的计算方法" class="headerlink" title="两点之间距离的计算方法"></a>两点之间距离的计算方法</h3><p>以平面直角坐标系上计算两个点之间的距离为例，假设存在点A(x1,y1)及点B(x2,y2),分别从点A，B作垂直于X轴和Y轴的直线，可以观察到其实点A和点B的距离就是直角三角形的斜边，而两个直角边的长度分别为：|x1-x2|,|y1-y2|。故：A、B两点之间的距离为：((x1-x2)^2 + (y1-y2)^2)^0.5<br>其中，X轴及Y轴的坐标值分别对应样本的两个特征值，如果存在多个特征值的距离计算方法可以此类推。比如：((x1-x2)^2 + (y1-y2)^2 + (z1-z2)^2)^0.5</p>
+<h3 id="分类函数代码"><a href="#分类函数代码" class="headerlink" title="分类函数代码"></a>分类函数代码</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">classify</span>(<span class="params">inX, dataSet, labels, k</span>):</span><br><span class="line">    <span class="comment"># 获取数据集的行数</span></span><br><span class="line">    dataSetSize = dataSet.<span class="property">shap</span>e[<span class="number">0</span>]</span><br><span class="line">    <span class="comment"># Tile：将inX在行上复制dataSetSize次，列复制1次（即：无改变）</span></span><br><span class="line">    <span class="comment"># 得到X1-X2,Y1-Y2的一个矩阵</span></span><br><span class="line">    diffMat = tile(inX, (dataSetSize, <span class="number">1</span>)) - dataSet</span><br><span class="line">    <span class="comment"># 得到(X1-X2)平方,(Y1-Y2)平方的矩阵</span></span><br><span class="line">    sqDiffMat = diffMat ** <span class="number">2</span></span><br><span class="line">    <span class="comment"># 对sqDiffMat矩阵按行进行累加 (X1-X2)平方 + (Y1-Y2)平方</span></span><br><span class="line">    sqDistances = sqDiffMat.<span class="title function_ invoke__">sum</span>(axis=<span class="number">1</span>)</span><br><span class="line">    <span class="comment"># 对(X1-X2)平方 + (Y1-Y2)平方的结果进行开方</span></span><br><span class="line">    distances = sqDistances ** <span class="number">0.5</span></span><br><span class="line">    <span class="comment"># 对结果进行升序排序，并返回的结果是排序以后的下标，不是值</span></span><br><span class="line">    sortedDistIndicies = distances.<span class="title function_ invoke__">argsort</span>()</span><br><span class="line">    <span class="comment"># 定义一个字典接收分类结果</span></span><br><span class="line">    classCount = &#123;&#125;</span><br><span class="line">    <span class="comment"># 找到距离最近的k个里面，所属最多的分类</span></span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(k):</span><br><span class="line">        <span class="comment"># 获取到该记录对应的分类Label</span></span><br><span class="line">        voteIlabel = labels[sortedDistIndicies[i]]</span><br><span class="line">        <span class="comment"># 对分类进行累加</span></span><br><span class="line">        classCount[voteIlabel] = classCount.<span class="title function_ invoke__">get</span>(voteIlabel, <span class="number">0</span>) + <span class="number">1</span></span><br><span class="line">    <span class="comment"># 对累加以后的分类结果进行逆序排序，分类累加最多的排在第一位</span></span><br><span class="line">    sortedClassCount = <span class="built_in">sorted</span>(classCount.<span class="title function_ invoke__">items</span>(), key=operator.<span class="title function_ invoke__">itemgetter</span>(<span class="number">1</span>), reverse=<span class="literal">True</span>)</span><br><span class="line">    <span class="comment"># 将前K个最近距离里面所属分类最多的一个作为结果返回，将其是为该分类</span></span><br><span class="line">    <span class="keyword">return</span> sortedClassCount[<span class="number">0</span>][<span class="number">0</span>]</span><br></pre></td></tr></table></figure>
+<h3 id="需要注意的一些内容"><a href="#需要注意的一些内容" class="headerlink" title="需要注意的一些内容"></a>需要注意的一些内容</h3><ol>
 <li>K的取值必须要比训练集中的样本数量少，否则分类器就失去了意义（样本集中哪个类型的分类最多，给出的答案就会是哪个分类）</li>
 <li>使用python的numpy库实现可以节省很多过程，比如在本例子中使用待分类样本与训练集的样本逐一计算距离的过程，用矩阵运算直接可以很方便得出结果，避免了用循环进行处理的过程。</li>
 <li>python2和python3的语法存在极少数的差异，调试的过程中需要注意根据实际情况修改</li>
